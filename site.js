@@ -15,9 +15,18 @@
     const fig = img.closest('.fig');
     if (fig) fig.classList.add('img-missing');
   };
+  const onFail = (img) => {
+    const alt = img.dataset.fallback;
+    if (alt && !img.dataset.triedFallback) {
+      img.dataset.triedFallback = '1';
+      img.src = alt;
+    } else {
+      markMissing(img);
+    }
+  };
   document.querySelectorAll('.fig img').forEach((img) => {
-    if (img.complete && img.naturalWidth === 0) markMissing(img);
-    img.addEventListener('error', () => markMissing(img));
+    img.addEventListener('error', () => onFail(img));
+    if (img.complete && img.naturalWidth === 0) onFail(img);
   });
 
   // Highlight the current section in the "On this page" menu
